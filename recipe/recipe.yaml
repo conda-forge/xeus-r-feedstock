@@ -63,6 +63,15 @@ tests:
           - ${{ "Library/" if win }}include/xeus-r/xinterpreter.hpp
           - ${{ "Library/" if win }}lib/cmake/xeus-r/xeus-rConfig.cmake
           - ${{ "Library/" if win }}lib/cmake/xeus-r/xeus-rConfigVersion.cmake
+  - script:
+      - python test_kernel.py
+    files:
+      recipe:
+        - test_kernel.py
+    requirements:
+      run:
+        - python
+        - jupyter_client
 
 about:
   homepage: https://github.com/jupyter-xeus/xeus-r
