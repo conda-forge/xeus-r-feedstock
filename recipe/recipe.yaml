@@ -1,6 +1,6 @@
 context:
-  version: "0.11.2"
-  build_number: 3
+  version: "1.0.0"
+  build_number: 0
 
 package:
   name: xeus-r
@@ -8,10 +8,13 @@ package:
 
 source:
   url: https://github.com/jupyter-xeus/xeus-r/archive/${{ version }}.tar.gz
-  sha256: 48ac9c46800f46b8263e3f27c53eb1568a35297fb61a8abbb359ce548493025a
+  sha256: dd5a578f4e5fa4f4974e966f9614a0690483b9921b3258a8f6605f041ad37c90
 
 build:
   number: ${{ build_number }}
+  # xeus-r needs R 4.6.
+  skip:
+    - match(r_base, "<4.6")
   dynamic_linking:
     rpaths:
       - lib/R/lib/
@@ -30,44 +33,26 @@ requirements:
       then:
         - make
     - pkgconf
-    # Dependencies for hera
     - if: build_platform != target_platform
       then:
         - r-base
         - cross-r-base
-        - r-cli
-        - r-evaluate
-        - r-glue
-        - r-IRDisplay
-        - r-jsonlite
-        - r-r6
-        - r-repr
-        - r-rlang
   host:
-    - xeus >=6,<7
-    - xeus-zmq >=4.0,<5.0
+    - xeus >=7.0,<8
+    - xeus-zmq >=5.0,<6.0
     - nlohmann_json >=3.11.3,<4
     - nlohmann_json-abi
     - r-base
-    # Dependencies for hera
-    - r-cli
-    - r-evaluate
-    - r-glue
-    - r-IRdisplay
-    - r-jsonlite
-    - r-r6
-    - r-repr
-    - r-rlang
+    - r-cpp11
   run:
     - r-base
     - r-cli
-    - r-evaluate
-    - r-glue
-    - r-IRdisplay
     - r-jsonlite
     - r-r6
-    - r-repr
     - r-rlang
+    # The kernel works without it, but 0.11 shipped it, and display() comes
+    # from it.
+    - r-hera >=1.0.0
 
 tests:
   - package_contents:
@@ -78,9 +63,15 @@ tests:
           - ${{ "Library/" if win }}include/xeus-r/xinterpreter.hpp
           - ${{ "Library/" if win }}lib/cmake/xeus-r/xeus-rConfig.cmake
           - ${{ "Library/" if win }}lib/cmake/xeus-r/xeus-rConfigVersion.cmake
-          - if: unix
-            then:
-              - lib/R/library/hera/R/hera.rdb
+  - script:
+      - python test_kernel.py
+    files:
+      recipe:
+        - test_kernel.py
+    requirements:
+      run:
+        - python
+        - jupyter_client
 
 about:
   homepage: https://github.com/jupyter-xeus/xeus-r

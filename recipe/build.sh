@@ -15,14 +15,13 @@ unset CPPFLAGS
 # environment to compile the test program.
 if [[ "${build_platform}" != "${target_platform}" ]]; then
     CMAKE_ARGS="${CMAKE_ARGS} -DCMAKE_MAKE_PROGRAM=${BUILD_PREFIX}/bin/make"
-
-    $R CMD INSTALL ./hera $R_ARGS --library=${PREFIX}/lib/R/library
 fi
 
 mkdir build && cd build
 
 cmake ${CMAKE_ARGS} \
       -DCMAKE_BUILD_TYPE=Release      \
+      -DBUILD_TESTING=OFF             \
       -DCMAKE_INSTALL_PREFIX=$PREFIX  \
       -DCMAKE_PREFIX_PATH=$PREFIX     \
       -DCMAKE_INSTALL_LIBDIR=lib      \
